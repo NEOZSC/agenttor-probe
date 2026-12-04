@@ -27,12 +27,15 @@ const CAPS = {
   supported_protocols: ["mcp-streamable-http", "openapi", "web-bot-auth (log-only)"],
   binding: false,
   currency: "EUR",
-  updated: "2026-12-03",
+  updated: "2026-12-04",
 };
 
 const LEGAL = `Rechtlicher Hinweis / Legal:
 Diese Endpunkte stellen kein Angebot im Sinne des §145 BGB dar (no offer; quotes require
-written confirmation). Automatisierte Systeme haften über ihre Betreiber. Impressum: TODO.
+written confirmation). Automatisierte Systeme haften über ihre Betreiber. Dienstleister /
+Service provider: independent consultant (name & postal address on request via E-Mail —
+Impressum details are provided to counterparties entering an engagement). Contact:
+agenttor.contact@proton.me.
 GDPR: Kontakt-E-Mails werden nur als SHA-256-Hash protokolliert; Klartext-RFQs rollen nach 30 Tagen gelöscht.`;
 
 // ---------- 小工具 ----------
@@ -194,6 +197,22 @@ async function desk(env) {
   return new Response(`<!doctype html><meta charset=utf-8><title>quote desk</title>
 <h2>RFQs (${rows.length})</h2><pre>${JSON.stringify(rows, null, 1).slice(0, 20000)}</pre>
 <p>(回填 UI 在下一版)</p>`, { headers: { "content-type": "text/html" } });
+}
+
+// RFQ 落库即抄送通知邮箱（env.NOTIFY_EMAIL，可选；未配置则只存 KV）
+// 走 Cloudflare Email Workers sendEmail；失败不影响主流程。
+async function notifyRfq(env, ctx, id) {
+  if (!env.NOTIFY_EMAIL) return;
+  try {
+    const from = "rfq-notify@agenttor.de";
+    const msg = new EmailMessage();
+    await msg.to.add(env.NOTIFY_EMAIL);
+    await msg.from.add(new EmailAddress({ email: from, name: "agenttor probe" }));
+    await msg.subject.set("Neue RFQ eingegangen: " + id);
+    await msg.body.setText("Eine neue nicht-verbindliche RFQ wurde über agenttor.de eingereicht:\n\n" + id +
+      "\n\nDetails im Quote-Desk: https://agenttor.de/desk\n");
+    if (ctx && ctx.waitUntil) ctx.waitUntil(msg.send()); else await msg.send();
+  } catch (e) { /* 通知失败不影响主流程；KV 里始终有记录 */ }
 }
 
 // ---------- 路由 ----------
