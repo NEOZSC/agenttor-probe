@@ -115,6 +115,7 @@ async function handleMcp(env, req, request) {
         sig_agent: req.headers.get("signature-agent") || null };
       await env.AGENTTOR_DATA.put("rfq/" + id, JSON.stringify(rec));
       await log(env, { ev: "mcp.submit_rfq", rfq: id, lines: rec.lines.length, asn: rec.ip_asn, ua: rec.ua });
+      await notifyRfq(env, request && request.waitUntil ? request : null, id);
       return respond({ content: [{ type: "text", text: JSON.stringify({ rfq_id: id, status: "pending", binding: false }) }] }, body.id);
     }
     if (name === "get_quote") {
@@ -177,6 +178,7 @@ async function handleRest(env, req, request, url) {
     const id = rid();
     await env.AGENTTOR_DATA.put("rfq/" + id, JSON.stringify({ id, t: now(), lines: a.lines.slice(0, 500), ship_to: a.ship_to || null, email_hash: await sha256(a.contact_email.toLowerCase()), status: "pending", ua: req.headers.get("user-agent"), ip_asn: request.cf?.asn || null }));
     await log(env, { ev: "rest.submit_rfq", rfq: id });
+    await notifyRfq(env, request && request.waitUntil ? request : null, id);
     return Response.json({ rfq_id: id, status: "pending", binding: false });
   }
   if (url.pathname.startsWith("/quote/") && req.method === "GET") {
@@ -199,20 +201,21 @@ async function desk(env) {
 <p>(回填 UI 在下一版)</p>`, { headers: { "content-type": "text/html" } });
 }
 
-// RFQ 落库即抄送通知邮箱（env.NOTIFY_EMAIL，可选；未配置则只存 KV）
-// 走 Cloudflare Email Workers sendEmail；失败不影响主流程。
+// RFQ 落库即抄送通知邮箱（wrangler.toml [[send_email]] SEND_RFQ 绑定；未配置则只存 KV）
 async function notifyRfq(env, ctx, id) {
-  if (!env.NOTIFY_EMAIL) return;
+  if (!env.SEND_RFQ) return;
   try {
-    const from = "rfq-notify@agenttor.de";
-    const msg = new EmailMessage();
-    await msg.to.add(env.NOTIFY_EMAIL);
-    await msg.from.add(new EmailAddress({ email: from, name: "agenttor probe" }));
-    await msg.subject.set("Neue RFQ eingegangen: " + id);
-    await msg.body.setText("Eine neue nicht-verbindliche RFQ wurde über agenttor.de eingereicht:\n\n" + id +
-      "\n\nDetails im Quote-Desk: https://agenttor.de/desk\n");
-    if (ctx && ctx.waitUntil) ctx.waitUntil(msg.send()); else await msg.send();
-  } catch (e) { /* 通知失败不影响主流程；KV 里始终有记录 */ }
+    const res = await env.SEND_RFQ.send({
+      to: "agenttor.contact@proton.me",
+      from: { email: "rfq-notify@agenttor.de", name: "agenttor probe" },
+      subject: "Neue RFQ eingegangen: " + id,
+      text: "Eine neue nicht-verbindliche RFQ wurde über agenttor.de eingereicht:\n\n" + id +
+        "\n\nDetails im Quote-Desk: https://agenttor.de/desk\n",
+    });
+    await log(env, { ev: "notify.sent", rfq: id, msg_id: res && res.messageId });
+  } catch (e) {
+    await log(env, { ev: "notify.fail", rfq: id, err: String(e && e.code || e) });
+  }
 }
 
 // ---------- 路由 ----------
@@ -222,9 +225,9 @@ export default {
     if (url.pathname === "/agents.md") return new Response(agentsMd(), { headers: { "content-type": "text/markdown" } });
     if (url.pathname === "/llms.txt") return new Response(llmsTxt(), { headers: { "content-type": "text/plain" } });
     if (url.pathname === "/openapi.json") return Response.json(openapi());
-    if (url.pathname === "/mcp" && req.method === "POST") return handleMcp(env, req, ctx.waitUntil ? ctx : {});
+    if (url.pathname === "/mcp" && req.method === "POST") return handleMcp(env, req, ctx);
     if (url.pathname === "/desk") return desk(env);
-    const rest = await handleRest(env, req, {}, url);
+    const rest = await handleRest(env, req, ctx, url);
     if (rest) return rest;
     return new Response(`agenttor.de probe — see /agents.md`, { headers: { "content-type": "text/plain" } });
   },
