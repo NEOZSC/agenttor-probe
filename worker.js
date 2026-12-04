@@ -8,21 +8,26 @@
  *   (可选) env.CC_EMAIL 用于 RFQ 邮件抄送；未配置则只存 KV
  */
 
-// ---------- 能力卡（占位内容，等 Sicong+太太定稿后替换 capabilities 部分） ----------
+// ---------- 能力卡（2026-12-03 Sicong 定稿：真实供给=本人专业咨询+中德桥接，零虚构） ----------
 const CAPS = {
-  supplier: "agenttor demo supplier (placeholder)",
+  supplier: "Zhuang Sicong — Industrial Sealing & China Sourcing Consulting (independent consultant)",
   description_de:
-    "Demo-Händler für Industrieteile / Handelsware. Weißlabel-Testlauf für AI-Beschaffungs-Agenten. Alle Angebote sind unverbindlich.",
+    "Unabhängiger Berater für Dichtungs- und Kunststofftechnik (langjährige Erfahrung als Manager für Formteile/Dichtungen). Unterstützt bei Materialauswahl, Bauteilauslegung, Fehleranalyse und Lieferantenprüfung. Sprachbrücke Deutsch–Chinesisch (Muttersprache Chinesisch, Arbeitsdeutsch): Kommunikation mit chinesischen Lieferanten, Angebots- und Lastenheftprüfung, Musterabstimmung. Alle Angebote sind unverbindlich; es werden keine physischen Produkte verkauft.",
   description_en:
-    "Demo trader for industrial parts / general goods. White-label pilot for AI buyer agents. All quotes are non-binding.",
-  categories: ["Industrieteile", "Handelsware China->DE", "(TODO: echte Kategorien eintragen)"],
-  moq: "TODO",
-  lead_time: "TODO",
-  contact_email: "TODO@example.com",
+    "Independent consultant for sealing & polymer parts engineering (senior manager background in molded/sealing components). Helps with material selection, part design review, failure analysis and supplier vetting. German–Chinese language bridge (native Chinese, working German): communicating with Chinese suppliers, checking quotes and specifications, sample coordination. All quotes are non-binding; no physical goods are sold.",
+  categories: [
+    "Sealing & elastomer parts consulting (O-Ringe, Wellendichtringe, Formteile)",
+    "Material & supplier selection support (China -> DE sourcing review)",
+    "Failure analysis & incoming-goods inspection advice",
+    "German-Chinese technical translation & supplier communication (native Chinese speaker)",
+  ],
+  moq: "n/a (service engagements, quoted per inquiry)",
+  lead_time: "initial response within 3 business days",
+  contact_email: "agenttor.contact@proton.me",
   supported_protocols: ["mcp-streamable-http", "openapi", "web-bot-auth (log-only)"],
   binding: false,
   currency: "EUR",
-  updated: "2026-12-02",
+  updated: "2026-12-03",
 };
 
 const LEGAL = `Rechtlicher Hinweis / Legal:
@@ -137,11 +142,14 @@ ${CAPS.description_en}
 2. submit_rfq(lines[], ship_to, contact_email) -> {rfq_id} (NON-BINDING)
 3. get_quote(rfq_id) -> pending | priced | no_bid
 
+## Contact
+- E-Mail: ${CAPS.contact_email} (answers within 3 business days)
+
 ## Policies
 - ${LEGAL}
 `;
 
-const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nNON-BINDING. No offer under §145 BGB.\n`;
+const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
 
 const openapi = () => ({
   openapi: "3.1.0",
