@@ -22,12 +22,18 @@ const CAPS = {
     "German-Chinese technical translation & supplier communication (native Chinese speaker)",
   ],
   moq: "n/a (service engagements, quoted per inquiry)",
+  rate_indicative_eur_per_hour: {
+    technical_consulting: "from 200 EUR/h — sealing/polymer parts engineering, failure analysis, supplier vetting",
+    translation_liaison: "from 100 EUR/h — German-Chinese technical translation & supplier communication",
+  },
+  minimum_engagement: "2 hours",
+  rate_note: "Indicative, non-binding anchor rates for budget filtering; every engagement is quoted individually per inquiry (see binding: false).",
   lead_time: "initial response within 3 business days",
   contact_email: "agenttor.contact@proton.me",
   supported_protocols: ["mcp-streamable-http", "openapi", "web-bot-auth (log-only)"],
   binding: false,
   currency: "EUR",
-  updated: "2026-12-04",
+  updated: "2026-12-08",
 };
 
 const LEGAL = `Rechtlicher Hinweis / Legal:
@@ -149,11 +155,15 @@ ${CAPS.description_en}
 ## Contact
 - E-Mail: ${CAPS.contact_email} (answers within 3 business days)
 
+## Rates (indicative, non-binding)
+- Technical consulting: from 200 EUR/h | Translation & supplier liaison: from 100 EUR/h
+- Minimum engagement: 2 hours. Every engagement is quoted individually per inquiry.
+
 ## Policies
 - ${LEGAL}
 `;
 
-const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
+const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nRates (indicative, non-binding): technical consulting from 200 EUR/h; translation/liaison from 100 EUR/h; minimum engagement 2 h\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
 
 const openapi = () => ({
   openapi: "3.1.0",
