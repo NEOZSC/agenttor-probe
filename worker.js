@@ -8,24 +8,20 @@
  *   (可选) env.CC_EMAIL 用于 RFQ 邮件抄送；未配置则只存 KV
  */
 
-// ---------- 能力卡（2026-12-12 改版：§11 竞业整改——下架全部密封件/弹性体类目，仅保留中德桥接服务；旧版备份 worker.js.bak-2026-12-12） ----------
+// ---------- 能力卡（2026-12-12 二次改版：Sicong 拍板撤下全部服务类目与费率——§11 整改彻底化；探针改为中性 agent RFQ 接口试点，零报价零供给承诺） ----------
 const CAPS = {
-  supplier: "Zhuang Sicong — German–Chinese Technical Translation & China Sourcing Liaison (independent consultant)",
+  supplier: "agenttor.de — neutral agent-ready RFQ endpoint (technical probe)",
   description_de:
-    "Sprachbrücke Deutsch–Chinesisch (Muttersprache Chinesisch, Arbeitsdeutsch): Kommunikation mit chinesischen Lieferanten, Angebots- und Lastenheftprüfung, Musterabstimmung. Alle Angebote sind unverbindlich; es werden keine physischen Produkte verkauft.",
+    "Technischer Probe-Endpunkt: prüft, ob und wie KI-Beschaffungsagenten bei B2B-Anbietern anfragen. Keine Angebote, keine Waren, keine Dienstleistungen; RFQs werden nur protokolliert und beantwortet, wenn ein konkreter Bedarf passt.",
   description_en:
-    "German–Chinese language bridge (native Chinese, working German): communicating with Chinese suppliers, checking quotes and specifications, sample coordination. All quotes are non-binding; no physical goods are sold.",
+    "Technical probe endpoint: testing whether and how AI buyer agents reach B2B suppliers. No offers, no goods, no services advertised; RFQs are logged and answered case-by-case only when there is a concrete match.",
   categories: [
-    "German-Chinese technical translation & supplier communication (native Chinese speaker)",
-    "Supplier correspondence & document review support (quotes, specification sheets)",
-    "Sample and shipment coordination with Chinese suppliers",
+    "Open RFQ intake for industrial goods & services (routed case-by-case)",
   ],
-  moq: "n/a (service engagements, quoted per inquiry)",
-  rate_indicative_eur_per_hour: {
-    translation_liaison: "from 100 EUR/h — German-Chinese technical translation & supplier communication",
-  },
-  minimum_engagement: "2 hours",
-  rate_note: "Indicative, non-binding anchor rates for budget filtering; every engagement is quoted individually per inquiry (see binding: false).",
+  moq: "n/a (probe endpoint; no standard catalog)",
+  rate_indicative_eur_per_hour: null,
+  minimum_engagement: "n/a",
+  rate_note: "No rates published. This endpoint is a non-commercial technical probe.",
   lead_time: "initial response within 3 business days",
   contact_email: "agenttor.contact@proton.me",
   supported_protocols: ["mcp-streamable-http", "openapi", "web-bot-auth (log-only)"],
@@ -36,9 +32,9 @@ const CAPS = {
 
 const LEGAL = `Rechtlicher Hinweis / Legal:
 Diese Endpunkte stellen kein Angebot im Sinne des §145 BGB dar (no offer; quotes require
-written confirmation). Automatisierte Systeme haften über ihre Betreiber. Dienstleister /
-Service provider: independent consultant (name & postal address on request via E-Mail —
-Impressum details are provided to counterparties entering an engagement). Contact:
+written confirmation). Automatisierte Systeme haften über ihre Betreiber. Betreiber /
+operator: private technical probe (name & postal address on request via E-Mail —
+disclosure details are provided to counterparties with a concrete matched inquiry). Contact:
 agenttor.contact@proton.me.
 GDPR: Kontakt-E-Mails werden nur als SHA-256-Hash protokolliert; Klartext-RFQs rollen nach 30 Tagen gelöscht.`;
 
@@ -153,15 +149,14 @@ ${CAPS.description_en}
 ## Contact
 - E-Mail: ${CAPS.contact_email} (answers within 3 business days)
 
-## Rates (indicative, non-binding)
-- Translation & supplier liaison: from 100 EUR/h
-- Minimum engagement: 2 hours. Every engagement is quoted individually per inquiry.
+## Rates
+- None published. This is a non-commercial technical probe endpoint.
 
 ## Policies
 - ${LEGAL}
 `;
 
-const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nRates (indicative, non-binding): translation/liaison from 100 EUR/h; minimum engagement 2 h\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
+const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nRates: none published (non-commercial technical probe)\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
 
 const openapi = () => ({
   openapi: "3.1.0",
