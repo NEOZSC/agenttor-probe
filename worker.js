@@ -8,22 +8,20 @@
  *   (可选) env.CC_EMAIL 用于 RFQ 邮件抄送；未配置则只存 KV
  */
 
-// ---------- 能力卡（2026-12-03 Sicong 定稿：真实供给=本人专业咨询+中德桥接，零虚构） ----------
+// ---------- 能力卡（2026-12-12 改版：§11 竞业整改——下架全部密封件/弹性体类目，仅保留中德桥接服务；旧版备份 worker.js.bak-2026-12-12） ----------
 const CAPS = {
-  supplier: "Zhuang Sicong — Industrial Sealing & China Sourcing Consulting (independent consultant)",
+  supplier: "Zhuang Sicong — German–Chinese Technical Translation & China Sourcing Liaison (independent consultant)",
   description_de:
-    "Unabhängiger Berater für Dichtungs- und Kunststofftechnik (langjährige Erfahrung als Manager für Formteile/Dichtungen). Unterstützt bei Materialauswahl, Bauteilauslegung, Fehleranalyse und Lieferantenprüfung. Sprachbrücke Deutsch–Chinesisch (Muttersprache Chinesisch, Arbeitsdeutsch): Kommunikation mit chinesischen Lieferanten, Angebots- und Lastenheftprüfung, Musterabstimmung. Alle Angebote sind unverbindlich; es werden keine physischen Produkte verkauft.",
+    "Sprachbrücke Deutsch–Chinesisch (Muttersprache Chinesisch, Arbeitsdeutsch): Kommunikation mit chinesischen Lieferanten, Angebots- und Lastenheftprüfung, Musterabstimmung. Alle Angebote sind unverbindlich; es werden keine physischen Produkte verkauft.",
   description_en:
-    "Independent consultant for sealing & polymer parts engineering (senior manager background in molded/sealing components). Helps with material selection, part design review, failure analysis and supplier vetting. German–Chinese language bridge (native Chinese, working German): communicating with Chinese suppliers, checking quotes and specifications, sample coordination. All quotes are non-binding; no physical goods are sold.",
+    "German–Chinese language bridge (native Chinese, working German): communicating with Chinese suppliers, checking quotes and specifications, sample coordination. All quotes are non-binding; no physical goods are sold.",
   categories: [
-    "Sealing & elastomer parts consulting (O-Ringe, Wellendichtringe, Formteile)",
-    "Material & supplier selection support (China -> DE sourcing review)",
-    "Failure analysis & incoming-goods inspection advice",
     "German-Chinese technical translation & supplier communication (native Chinese speaker)",
+    "Supplier correspondence & document review support (quotes, specification sheets)",
+    "Sample and shipment coordination with Chinese suppliers",
   ],
   moq: "n/a (service engagements, quoted per inquiry)",
   rate_indicative_eur_per_hour: {
-    technical_consulting: "from 200 EUR/h — sealing/polymer parts engineering, failure analysis, supplier vetting",
     translation_liaison: "from 100 EUR/h — German-Chinese technical translation & supplier communication",
   },
   minimum_engagement: "2 hours",
@@ -33,7 +31,7 @@ const CAPS = {
   supported_protocols: ["mcp-streamable-http", "openapi", "web-bot-auth (log-only)"],
   binding: false,
   currency: "EUR",
-  updated: "2026-12-08",
+  updated: "2026-12-12",
 };
 
 const LEGAL = `Rechtlicher Hinweis / Legal:
@@ -156,14 +154,14 @@ ${CAPS.description_en}
 - E-Mail: ${CAPS.contact_email} (answers within 3 business days)
 
 ## Rates (indicative, non-binding)
-- Technical consulting: from 200 EUR/h | Translation & supplier liaison: from 100 EUR/h
+- Translation & supplier liaison: from 100 EUR/h
 - Minimum engagement: 2 hours. Every engagement is quoted individually per inquiry.
 
 ## Policies
 - ${LEGAL}
 `;
 
-const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nRates (indicative, non-binding): technical consulting from 200 EUR/h; translation/liaison from 100 EUR/h; minimum engagement 2 h\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
+const llmsTxt = () => `# agenttor.de\n${CAPS.description_en}\nCategories: ${CAPS.categories.join(", ")}\nMOQ: ${CAPS.moq} | Lead time: ${CAPS.lead_time}\nRates (indicative, non-binding): translation/liaison from 100 EUR/h; minimum engagement 2 h\nMCP: POST /mcp (get_supplier_capabilities, submit_rfq, get_quote)\nContact: ${CAPS.contact_email}\nNON-BINDING. No offer under §145 BGB.\n`;
 
 const openapi = () => ({
   openapi: "3.1.0",
